@@ -51,7 +51,7 @@ from amei_exercises.et_monica import (
     write_checksums,
     write_result,
 )
-from amei_exercises.paths import ET_DIR, ST_DIR
+from amei_exercises.paths import ET_DIR
 from amei_exercises.soil_temperature.run_st import modeler_name
 
 logger = logging.getLogger("et_sensitivity")
@@ -60,12 +60,10 @@ MODULE_CODE = "MOFAPM"
 TEMPLATE = ET_DIR / "3_Templates/Sensitivity_analysis/AMEI_ET_sensitivity_template_Daily.txt"
 TREATMENTS = ET_DIR / "Treatments.xlsx"
 WEATHER = {"standardized": ET_DIR / "WeatherData_standardized", "actual": ET_DIR / "WeatherData_actual"}
-# the sites of the soil temperature sensitivity analysis: latitude (and TAV, TAMP)
-STATIONS = ST_DIR / "sensitivity_analysis/input_data/WeatherMetadata_corr.csv"
-# NASA POWER's grid elevation at the stations' coordinates [m] (its API, 2026-11-27); what the
-# standardized NETRAD was calculated with, as far as it tells (fitted: COCA 790, USMA 430 m)
-ELEVATION = {"USGA": 25.35, "DEMU": 54.17, "COCA": 793.56, "FRLU": 127.97, "USMA": 433.97, "FRMO": 86.14,
-             "CAQC": 332.2}  # fmt: skip
+# the stations' latitude, TAV, TAMP and elevation ELE (= NASA POWER's grid elevation), next to the
+# weather files; DEMU's TAMP/TAV and USGA's TAV corrected after the soil temperature study's
+# WeatherMetadata_corr.csv (2026-12-01)
+STATIONS = "WeatherMetadata.txt"
 WIND_HEIGHT = 2.0  # [m], NASA POWER's WS2M
 STOMATA_RESISTANCE = 100.0  # [s m-1], MONICA's FAO default for the reference grass (soil_moisture.odin)
 
@@ -84,10 +82,10 @@ def treatments() -> pd.DataFrame:
     return t
 
 
-def stations() -> dict[str, dict[str, float]]:
-    s = pd.read_csv(STATIONS, sep="\t", skiprows=[0, 1])
+def stations(kind: str) -> dict[str, dict[str, float]]:
+    s = pd.read_csv(WEATHER[kind] / STATIONS, sep="\t", skiprows=[0, 1], encoding="utf-8")
     return {
-        r.WST_ID: {"latitude": r.XLAT, "elevation": ELEVATION[r.WST_ID], "tav": r.TAV, "tamp": r.TAMP}
+        r.WST_ID: {"latitude": r.XLAT, "elevation": r.ELE, "tav": r.TAV, "tamp": r.TAMP}
         for r in s.itertuples()
     }
 
@@ -240,7 +238,7 @@ def main() -> int:
     build_dir = odin_build_dir(args.monica_run)
     build = monica_build(args.monica_run)
     os.environ["MONICA_MODULE_PLUGINS"] = str(build_dir / "plugins" / "amei.so")
-    trts, sts = treatments(), stations()
+    trts, sts = treatments(), stations(args.weather)
     sites = args.sites or list(dict.fromkeys(trts.WST_ID))
 
     def one(site: str) -> dict:

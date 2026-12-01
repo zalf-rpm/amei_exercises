@@ -578,11 +578,18 @@ VPRSAT, SLOPE and TAVD from the weather file, WIND km/d -> m/s at 2 m, PSYCON an
 treatment, the FAO stomata resistance 100 s/m. `ETstudyOSAstand...` = MONICA's own equation,
 `ETstudyCSAstand...` = the Crop2ML package: **identical on every day** (max difference 0).
 
+**Station metadata:** `WeatherData_actual/WeatherMetadata.txt` and
+`WeatherData_standardized/WeatherMetadata.txt` (identical; since 2026-12-01): latitude, TAV, TAMP
+and the elevation ELE. Corrected after `soil_temperature/sensitivity_analysis/input_data/
+WeatherMetadata_corr.csv`: DEMU TAMP 34 -> 10.5 and TAV 5.03 -> 9.4 °C, USGA TAV 15.8 -> 15.94 °C;
+the header row's missing tab before "Elevation" added. ELE is exactly NASA POWER's grid
+elevation, which the first runs used (25.35 / 54.17 / 793.56 / 127.97 / 433.97 / 86.14 / 332.2 m;
+fitting the standardized NETRAD gives COCA 790, USMA 430 m, the others are poorly determined). The
+rerun on these files gave the same ET0 on every day (TAV and TAMP only affect the soil
+temperature).
+
 **Step 7, actual weather:** MONICA without a crop (any soil), TMIN/TAVD/TMAX/SRAD/RH2M/WIND,
-latitude from `soil_temperature/sensitivity_analysis/input_data/WeatherMetadata_corr.csv`, the
-elevation NASA POWER's grid cell (25 / 54 / 794 / 128 / 434 / 86 / 332 m; the metadata have none;
-fitting the standardized NETRAD gives COCA 790, USMA 430 m, the others are poorly determined),
-ALBEDO as MONICA's reference albedo, lambda from the treatment, the psychrometric constant
+latitude and elevation from the metadata, ALBEDO as MONICA's reference albedo, lambda from the treatment, the psychrometric constant
 calculated by MONICA from the elevation and lambda (an intermediate, like the net radiation).
 `ETstudySAactual...` = MONICA's own ET0; the Crop2ML package and the internal module as drivers
 give the same on every day.

@@ -1,0 +1,10 @@
+Weather station ID	Site name	Country	Latitude	Longitude	Amplitude of temperature	Average annual temperature	Elevation
+text	text	text	degrees(°)	degrees(°)	°C	°C	m
+WST_ID	SITE_NAME	FL_LOC_1	XLAT	XLONG	TAMP	TAV	ELE
+USGA	Gainesville	USA	29.652	-82.325	21.8	15.94	25.35
+DEMU	Muncheberg	Germany	52.507	14.128	10.5	9.4	54.17
+COCA	Cali	Columbia	3.36	-76.639	3.4	19.91	793.56
+FRLU	Lusignan	France	46.435	0.122	24.1	7.22	127.97
+USMA	Maricopa	USA	33.058	-112.048	27.2	14.95	433.97
+FRMO	Montpellier	France	43.612	3.877	24.3	11.06	86.14
+CAQC	QuebecCity	Canada	46.83	-71.254	41	-1.9	332.2
